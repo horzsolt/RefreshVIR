@@ -11,15 +11,11 @@
   </PropertyGroup>
 
   <!-- Keep the assembly version aligned with the ClickOnce publish profile (e.g. 1.0.0.7). -->
-  <Target Name="ApplyClickOnceVersionToAssembly"
-          BeforeTargets="GenerateAssemblyInfo;GetAssemblyVersion;CoreGenerateAssemblyInfo"
-          Condition="Exists('$(MSBuildProjectDirectory)\Properties\PublishProfiles\ClickOnceProfile.pubxml')">
-    <XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Properties\PublishProfiles\ClickOnceProfile.pubxml"
-             Query="/Project/PropertyGroup/ApplicationVersion/text()">
+  <Target Name="ApplyClickOnceVersionToAssembly" BeforeTargets="GenerateAssemblyInfo;GetAssemblyVersion;CoreGenerateAssemblyInfo" Condition="Exists('$(MSBuildProjectDirectory)\Properties\PublishProfiles\ClickOnceProfile.pubxml')">
+    <XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Properties\PublishProfiles\ClickOnceProfile.pubxml" Query="/Project/PropertyGroup/ApplicationVersion/text()">
       <Output TaskParameter="Result" PropertyName="_ClickOnceApplicationVersion" />
     </XmlPeek>
-    <XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Properties\PublishProfiles\ClickOnceProfile.pubxml"
-             Query="/Project/PropertyGroup/ApplicationRevision/text()">
+    <XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Properties\PublishProfiles\ClickOnceProfile.pubxml" Query="/Project/PropertyGroup/ApplicationRevision/text()">
       <Output TaskParameter="Result" PropertyName="_ClickOnceApplicationRevision" />
     </XmlPeek>
     <PropertyGroup Condition="'$(_ClickOnceApplicationVersion)' != '' and '$(_ClickOnceApplicationRevision)' != ''">
@@ -41,6 +37,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.2" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.84.2" />
   </ItemGroup>

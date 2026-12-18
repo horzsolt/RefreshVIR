@@ -31,7 +31,7 @@ Load with `SELECT ID, BIZHO, TERMEK_KOD, TERMEK_NEV, E_ELABE ... ORDER BY ID`, a
 
 ## UI contract
 
-- Top toolbar: **Új**, **Módosít**, **Töröl**, **Frissít**, search box, **Keres**
+- Top toolbar: **Új**, **Módosít**, **Töröl**, **Frissít**, search box, **Keres**, **Excel**
 - Stretched `DataGridView` between toolbar and bottom
 - Bottom: **<< Vissza** (same as **ESC**)
 - Grid is read-only until Új or Módosít
@@ -40,13 +40,15 @@ Load with `SELECT ID, BIZHO, TERMEK_KOD, TERMEK_NEV, E_ELABE ... ORDER BY ID`, a
 
 ### Browse vs edit/insert
 
-Browse: Új, Módosít, Töröl, Frissít, search box, Keres visible. Rögzít/Elvet hidden.
+Browse: Új, Módosít, Töröl, Frissít, search box, Keres, Excel visible. Rögzít/Elvet hidden.
 
-Edit or insert: Új, Módosít, Töröl, Frissít, search box, Keres **hidden**. **Rögzít** (save) and **Elvet** (cancel) visible.
+Edit or insert: Új, Módosít, Töröl, Frissít, search box, Keres, Excel **hidden**. **Rögzít** (save) and **Elvet** (cancel) visible.
 
 **Frissít** reloads from SQL. Only in browse. Keep the current row selected when that `ID` still exists.
 
 **Keres** (browse only): case-insensitive substring across every column. Focus and select the first hit. **F3** does nothing in edit/insert; in browse, after a previous hit, it seeks the next match (wraps; Hungarian message if none). Empty term / no hit also use Hungarian dialogs.
+
+**Excel** (browse only): folder picker titled `Adatok Excel file-ba exportálása`. Writes the current grid table to `t_e_elabe_2026.xlsx` in the chosen folder. Confirm overwrite if that file already exists.
 
 **Töröl** confirms in Hungarian, then deletes by `ID`.
 

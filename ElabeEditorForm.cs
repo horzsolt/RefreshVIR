@@ -21,6 +21,7 @@ namespace RefreshVIR
         private readonly Button _btnRefresh = new() { Text = "Frissít", Width = 100, Height = 28 };
         private readonly TextBox _searchBox = new() { Width = 180, Height = 28 };
         private readonly Button _btnSearch = new() { Text = "Keres", Width = 100, Height = 28 };
+        private readonly Button _btnExcel = new() { Text = "Excel", Width = 100, Height = 28 };
         private readonly Button _btnSave = new() { Text = "Rögzít", Width = 100, Height = 28, Visible = false, CausesValidation = false };
         private readonly Button _btnCancel = new() { Text = "Elvet", Width = 100, Height = 28, Visible = false, CausesValidation = false };
 
@@ -90,6 +91,7 @@ namespace RefreshVIR
                 e.SuppressKeyPress = true;
             };
             _btnSearch.Click += (_, _) => SearchFromStart();
+            _btnExcel.Click += (_, _) => ExportToExcel();
             _btnSave.MouseDown += async (_, e) =>
             {
                 if (e.Button == MouseButtons.Left)
@@ -100,7 +102,7 @@ namespace RefreshVIR
                 if (e.Button == MouseButtons.Left)
                     CancelEdit();
             };
-            toolbar.Controls.AddRange([_btnNew, _btnEdit, _btnDelete, _btnRefresh, _searchBox, _btnSearch, _btnSave, _btnCancel]);
+            toolbar.Controls.AddRange([_btnNew, _btnEdit, _btnDelete, _btnRefresh, _searchBox, _btnSearch, _btnExcel, _btnSave, _btnCancel]);
 
             _grid.Dock = DockStyle.Fill;
             _grid.ReadOnly = true;
@@ -197,6 +199,62 @@ namespace RefreshVIR
                 id.AllowDBNull = true;
             }
             return table;
+        }
+
+        private void ExportToExcel()
+        {
+            if (_mode != Mode.Browse)
+                return;
+
+            if (_table.Columns.Count == 0)
+            {
+                MessageBox.Show(this, "Nincs exportálható adat.", "Excel",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using var dialog = new FolderBrowserDialog
+            {
+                Description = "Adatok Excel file-ba exportálása",
+                UseDescriptionForTitle = true,
+                ShowNewFolderButton = true
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(dialog.SelectedPath))
+                return;
+
+            string filePath = Path.Combine(dialog.SelectedPath, "t_e_elabe_2026.xlsx");
+            if (File.Exists(filePath))
+            {
+                var overwrite = MessageBox.Show(
+                    this,
+                    "A t_e_elabe_2026.xlsx fájl már létezik a kiválasztott mappában. Felülírja?",
+                    "Excel",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+                if (overwrite != DialogResult.Yes)
+                    return;
+            }
+
+            UseWaitCursor = true;
+            SetBusy(true);
+            try
+            {
+                ElabeExcelExport.Write(_table, filePath);
+                SQLUtils.LogAction($"ELABE Excel export: {filePath}");
+                MessageBox.Show(this, "Az adatok exportálása elkészült:\n" + filePath, "Excel",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                ErrorDialog.ShowError(this, "Hiba", "Az Excel export sikertelen:\n" + ex.Message, ex);
+            }
+            finally
+            {
+                UseWaitCursor = false;
+                SetBusy(_table.Columns.Count == 0);
+            }
         }
 
         private async Task RefreshDataAsync()
@@ -1311,6 +1369,7 @@ namespace RefreshVIR
             _btnRefresh.Visible = !editing;
             _searchBox.Visible = !editing;
             _btnSearch.Visible = !editing;
+            _btnExcel.Visible = !editing;
             _btnSave.Visible = editing;
             _btnCancel.Visible = editing;
         }
@@ -1323,6 +1382,7 @@ namespace RefreshVIR
             _btnRefresh.Enabled = !busy;
             _searchBox.Enabled = !busy;
             _btnSearch.Enabled = !busy;
+            _btnExcel.Enabled = !busy;
         }
 
         private bool TryGetCurrentRow(out DataRow row)
