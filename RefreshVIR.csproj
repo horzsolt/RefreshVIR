@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>gw.ico</ApplicationIcon>
     <PackageIcon>gw.png</PackageIcon>
+    <!-- ClickOnce single-file publish dropped native SqlClient SNI; bundle it into the exe. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
   <!-- Keep the assembly version aligned with the ClickOnce publish profile (e.g. 1.0.0.7). -->
@@ -34,11 +36,21 @@
     <Content Include="gw.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Ensure the native SqlClient SNI library is present for publish/self-extract. -->
+    <None Include="$(PkgMicrosoft_Data_SqlClient_SNI_runtime)\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll">
+      <Link>Microsoft.Data.SqlClient.SNI.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+      <Visible>false</Visible>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient.SNI.runtime" Version="6.0.2">
+      <GeneratePathProperty>true</GeneratePathProperty>
+    </PackageReference>
     <PackageReference Include="Microsoft.Identity.Client" Version="4.84.2" />
   </ItemGroup>
 
