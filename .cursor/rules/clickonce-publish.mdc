@@ -1,0 +1,16 @@
+---
+description: Keep every required ClickOnce file and setting so the deployed RefreshVIR app still works
+alwaysApply: true
+---
+
+# ClickOnce publish
+
+Never remove anything from the ClickOnce configuration or from the published package. The deployed application must work after every publish and refresh.
+
+- Keep publish settings, manifests, native libraries, and sidecar files that the installed app needs.
+- Do not drop `Microsoft.Data.SqlClient.SNI.dll` or any other runtime dependency from the ClickOnce `Application Files` folder or manifest.
+- `PublishSingleFile` must still ship native SQL Client files: either as `Microsoft.Data.SqlClient.SNI.dll.deploy` next to the exe, or bundled into the exe with `IncludeNativeLibrariesForSelfExtract`.
+- After publishing to `\\meray.gwp.hu\Controlling_fejlesztes\install\ControllingApp\`, check the new `Application Files\RefreshVIR_*` folder and confirm the deployed app can open SQL from that package.
+- A local Visual Studio run is not enough: the build output can contain files that ClickOnce omitted.
+
+Example of a bad publish: 1.0.0.7 and 1.0.0.8 shipped only `RefreshVIR.exe.deploy`, so refresh failed with `Unable to load DLL 'Microsoft.Data.SqlClient.SNI.dll'`.
